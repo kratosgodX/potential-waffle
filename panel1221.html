@@ -1,0 +1,1781 @@
+!DOCTYPE html>
+<html lang="en">
+
+<head>
+      
+    <meta charset="UTF-8" />
+      
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>TutorFinder — Admin Panel</title>
+      
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ============================================================
+   TutorFinder Admin Panel — style
+   Dark SaaS dashboard aesthetic
+   ============================================================ */
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0D0F14;
+            --surface: #151820;
+            --surface-2: #1C2030;
+            --surface-3: #232840;
+            --border: rgba(255, 255, 255, 0.07);
+            --border-2: rgba(255, 255, 255, 0.12);
+            --text-1: #F0F2FF;
+            --text-2: #8B90A8;
+            --text-3: #555A78;
+            --primary: #4F7EFF;
+            --primary-d: #3A63DD;
+            --primary-g: linear-gradient(135deg, #4F7EFF, #6C5CE7);
+            --success: #00D68F;
+            --success-d: #00B377;
+            --danger: #FF4D6D;
+            --danger-d: #D6304F;
+            --warning: #FFB347;
+            --pending: #FF9F43;
+            --mono: 'DM Mono', monospace;
+            --font: 'DM Sans', sans-serif;
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --sidebar-w: 240px;
+            --topbar-h: 62px;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.55);
+            --t: 0.22s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text-1);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            font-family: var(--font);
+        }
+
+        input {
+            font-family: var(--font);
+        }
+
+        /* ======= SCROLLBAR ======= */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--surface-3);
+            border-radius: 99px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-3);
+        }
+
+        /* ======================================================
+   LOGIN SCREEN
+   ====================================================== */
+        #loginScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at 30% 40%, rgba(79, 126, 255, 0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 70%, rgba(108, 92, 231, 0.12) 0%, transparent 55%),
+                var(--bg);
+        }
+
+        #loginScreen.hidden {
+            display: none;
+        }
+
+        .login-card {
+            background: var(--surface);
+            border: 1px solid var(--border-2);
+            border-radius: var(--radius-lg);
+            padding: 44px 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: var(--shadow-lg);
+            animation: fadeUp 0.5s ease both;
+        }
+
+        .login-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+
+        .login-logo-icon {
+            width: 38px;
+            height: 38px;
+            background: var(--primary-g);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 800;
+            color: white;
+            box-shadow: 0 4px 14px rgba(79, 126, 255, 0.4);
+        }
+
+        .login-logo-text {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .login-logo-badge {
+            margin-left: 4px;
+            padding: 2px 8px;
+            background: rgba(79, 126, 255, 0.15);
+            color: var(--primary);
+            border-radius: 50px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .login-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+
+        .login-sub {
+            font-size: 0.875rem;
+            color: var(--text-2);
+            margin-bottom: 28px;
+        }
+
+        .login-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .login-field label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-2);
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        .login-field input {
+            background: var(--surface-2);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            font-size: 0.9rem;
+            color: var(--text-1);
+            outline: none;
+            transition: border-color var(--t), box-shadow var(--t);
+        }
+
+        .login-field input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 126, 255, 0.15);
+        }
+
+        .login-error {
+            display: none;
+            background: rgba(255, 77, 109, 0.1);
+            border: 1px solid rgba(255, 77, 109, 0.25);
+            color: var(--danger);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            font-size: 0.83rem;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        .login-error.show {
+            display: block;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 13px;
+            background: var(--primary-g);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.92rem;
+            font-weight: 700;
+            box-shadow: 0 4px 16px rgba(79, 126, 255, 0.35);
+            transition: all var(--t);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 22px rgba(79, 126, 255, 0.45);
+        }
+
+        .login-hint {
+            text-align: center;
+            font-size: 0.76rem;
+            color: var(--text-3);
+            margin-top: 20px;
+            font-family: var(--mono);
+        }
+
+        /* ======================================================
+   SHELL — SIDEBAR + TOPBAR + MAIN
+   ====================================================== */
+        #appShell {
+            display: none;
+            min-height: 100vh;
+        }
+
+        #appShell.visible {
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-w);
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 50;
+            transition: transform var(--t);
+        }
+
+        .sidebar-logo {
+            height: var(--topbar-h);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo-icon {
+            width: 30px;
+            height: 30px;
+            background: var(--primary-g);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            color: white;
+            font-weight: 800;
+            box-shadow: 0 3px 10px rgba(79, 126, 255, 0.35);
+        }
+
+        .sidebar-logo-text {
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 16px 10px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .nav-section-label {
+            font-size: 0.67rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-3);
+            padding: 8px 10px 6px;
+            margin-top: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-2);
+            cursor: pointer;
+            transition: all var(--t);
+            position: relative;
+            user-select: none;
+        }
+
+        .nav-item:hover {
+            background: var(--surface-2);
+            color: var(--text-1);
+        }
+
+        .nav-item.active {
+            background: rgba(79, 126, 255, 0.12);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-item.active .nav-icon {
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            background: var(--surface-2);
+            flex-shrink: 0;
+            transition: background var(--t);
+        }
+
+        .nav-item.active .nav-icon {
+            background: rgba(79, 126, 255, 0.15);
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            padding: 2px 8px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            background: rgba(255, 159, 67, 0.15);
+            color: var(--pending);
+            font-family: var(--mono);
+            min-width: 22px;
+            text-align: center;
+        }
+
+        .nav-badge.success-badge {
+            background: rgba(0, 214, 143, 0.12);
+            color: var(--success);
+        }
+
+        .sidebar-footer {
+            padding: 16px 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        .logout-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: var(--radius-sm);
+            background: none;
+            border: none;
+            color: var(--text-2);
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all var(--t);
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 77, 109, 0.08);
+            color: var(--danger);
+        }
+
+        .logout-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            background: var(--surface-2);
+        }
+
+        /* Top bar */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: var(--sidebar-w);
+            right: 0;
+            height: var(--topbar-h);
+            background: rgba(13, 15, 20, 0.85);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            z-index: 40;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .sidebar-toggle {
+            display: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text-2);
+            font-size: 16px;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .topbar-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-1);
+        }
+
+        .topbar-breadcrumb {
+            font-size: 0.8rem;
+            color: var(--text-3);
+            font-weight: 400;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topbar-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface-2);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 0 12px;
+            height: 36px;
+            transition: border-color var(--t), box-shadow var(--t);
+        }
+
+        .topbar-search:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 126, 255, 0.12);
+        }
+
+        .topbar-search input {
+            background: transparent;
+            border: none;
+            outline: none;
+            font-size: 0.85rem;
+            color: var(--text-1);
+            width: 180px;
+        }
+
+        .topbar-search input::placeholder {
+            color: var(--text-3);
+        }
+
+        .search-ico {
+            color: var(--text-3);
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .filter-select {
+            background: var(--surface-2);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 0 12px;
+            height: 36px;
+            font-size: 0.83rem;
+            color: var(--text-2);
+            outline: none;
+            cursor: pointer;
+            transition: border-color var(--t);
+            appearance: none;
+            padding-right: 28px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B90A8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+        }
+
+        .filter-select:focus {
+            border-color: var(--primary);
+        }
+
+        .admin-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px 6px 8px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-2);
+        }
+
+        .admin-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-g);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 800;
+            color: white;
+        }
+
+        /* Main content area */
+        .main {
+            margin-left: var(--sidebar-w);
+            margin-top: var(--topbar-h);
+            min-height: calc(100vh - var(--topbar-h));
+            padding: 32px 28px 60px;
+        }
+
+        /* ======================================================
+   CONTENT VIEWS
+   ====================================================== */
+        .view {
+            display: none;
+            animation: fadeUp 0.3s ease both;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ======================================================
+   STAT CARDS
+   ====================================================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 22px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color var(--t), transform var(--t);
+            animation: fadeUp 0.4s ease both;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-2);
+            transform: translateY(-2px);
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+        }
+
+        .stat-card.total::after {
+            background: linear-gradient(90deg, var(--primary), #6C5CE7);
+        }
+
+        .stat-card.pending::after {
+            background: linear-gradient(90deg, var(--pending), #FF6B6B);
+        }
+
+        .stat-card.approved::after {
+            background: linear-gradient(90deg, var(--success), #00BCD4);
+        }
+
+        .stat-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .stat-card.total .stat-icon {
+            background: rgba(79, 126, 255, 0.12);
+        }
+
+        .stat-card.pending .stat-icon {
+            background: rgba(255, 159, 67, 0.12);
+        }
+
+        .stat-card.approved.stat-icon {
+            background: rgba(0, 214, 143, 0.12);
+        }
+
+        .stat-card.approved .stat-icon {
+            background: rgba(0, 214, 143, 0.12);
+        }
+
+        .stat-delta {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 50px;
+            font-family: var(--mono);
+        }
+
+        .stat-card.total .stat-delta {
+            background: rgba(79, 126, 255, 0.12);
+            color: var(--primary);
+        }
+
+        .stat-card.pending .stat-delta {
+            background: rgba(255, 159, 67, 0.12);
+            color: var(--pending);
+        }
+
+        .stat-card.approved .stat-delta {
+            background: rgba(0, 214, 143, 0.12);
+            color: var(--success);
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1;
+            font-family: var(--mono);
+        }
+
+        .stat-label {
+            font-size: 0.82rem;
+            color: var(--text-2);
+            font-weight: 500;
+        }
+
+        /* ======================================================
+   SECTION HEADERS
+   ====================================================== */
+        .section-hdr {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .section-hdr-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .section-count {
+            padding: 2px 10px;
+            border-radius: 50px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            font-family: var(--mono);
+        }
+
+        .pending-count {
+            background: rgba(255, 159, 67, 0.12);
+            color: var(--pending);
+        }
+
+        .approved-count {
+            background: rgba(0, 214, 143, 0.12);
+            color: var(--success);
+        }
+
+        /* ======================================================
+   TUTOR CARDS GRID
+   ====================================================== */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 16px;
+        }
+
+        /* Empty / Loading */
+        .state-placeholder {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 64px 24px;
+            text-align: center;
+            color: var(--text-3);
+        }
+
+        .state-placeholder-icon {
+            font-size: 2.5rem;
+            opacity: 0.5;
+        }
+
+        .state-placeholder h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-2);
+        }
+
+        .state-placeholder p {
+            font-size: 0.82rem;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--surface-3);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Tutor card */
+        .t-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transition: all 0.25s ease;
+            animation: fadeUp 0.35s ease both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .t-card:hover {
+            border-color: var(--border-2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .t-card-stripe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2.5px;
+        }
+
+        .t-card.pending-card .t-card-stripe {
+            background: linear-gradient(90deg, var(--pending), #FF6B6B);
+        }
+
+        .t-card.approved-card .t-card-stripe {
+            background: linear-gradient(90deg, var(--success), #00BCD4);
+        }
+
+        .t-card-head {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .t-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1rem;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .t-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .t-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 4px;
+        }
+
+        .t-subject-tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 50px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: rgba(79, 126, 255, 0.12);
+            color: var(--primary);
+            letter-spacing: 0.3px;
+        }
+
+        .t-status {
+            flex-shrink: 0;
+            padding: 3px 10px;
+            border-radius: 50px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .t-status.pending {
+            background: rgba(255, 159, 67, 0.12);
+            color: var(--pending);
+        }
+
+        .t-status.approved {
+            background: rgba(0, 214, 143, 0.12);
+            color: var(--success);
+        }
+
+        .t-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .t-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            background: var(--surface-2);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+        }
+
+        .t-detail-label {
+            font-size: 0.66rem;
+            font-weight: 600;
+            color: var(--text-3);
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .t-detail-value {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-1);
+            font-family: var(--mono);
+        }
+
+        .t-stars {
+            color: #FFB347;
+            font-size: 0.82rem;
+            letter-spacing: 1px;
+        }
+
+        .t-rating-num {
+            color: var(--text-2);
+            font-size: 0.8rem;
+            font-family: var(--mono);
+            margin-left: 4px;
+        }
+
+        .t-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .t-btn {
+            flex: 1;
+            padding: 9px 12px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all var(--t);
+        }
+
+        .t-btn-approve {
+            background: rgba(0, 214, 143, 0.1);
+            color: var(--success);
+            border: 1.5px solid rgba(0, 214, 143, 0.2);
+        }
+
+        .t-btn-approve:hover {
+            background: var(--success);
+            color: white;
+            box-shadow: 0 4px 14px rgba(0, 214, 143, 0.3);
+        }
+
+        .t-btn-delete {
+            background: rgba(255, 77, 109, 0.08);
+            color: var(--danger);
+            border: 1.5px solid rgba(255, 77, 109, 0.15);
+        }
+
+        .t-btn-delete:hover {
+            background: var(--danger);
+            color: white;
+            box-shadow: 0 4px 14px rgba(255, 77, 109, 0.3);
+        }
+
+        .t-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: var(--shadow);
+            animation: toastIn 0.3s ease both;
+            max-width: 320px;
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .toast.success {
+            background: #0D2F23;
+            color: var(--success);
+            border: 1px solid rgba(0, 214, 143, 0.2);
+        }
+
+        .toast.error {
+            background: #2F0D18;
+            color: var(--danger);
+            border: 1px solid rgba(255, 77, 109, 0.2);
+        }
+
+        .toast.info {
+            background: #0D1A33;
+            color: var(--primary);
+            border: 1px solid rgba(79, 126, 255, 0.2);
+        }
+
+        /* ======================================================
+   RESPONSIVE
+   ====================================================== */
+        @media (max-width: 960px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+                box-shadow: var(--shadow-lg);
+            }
+
+            .topbar {
+                left: 0;
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .sidebar-toggle {
+                display: flex;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                padding: 0 16px;
+            }
+
+            .topbar-search input {
+                width: 120px;
+            }
+
+            .main {
+                padding: 20px 16px 40px;
+            }
+
+            .filter-select {
+                display: none;
+            }
+
+            .admin-pill span {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ===================== LOGIN ===================== -->
+    <div id="loginScreen">
+          <div class="login-card">
+                <div class="login-logo">
+                      <div class="login-logo-icon">✦</div>
+                      <span class="login-logo-text">TutorFinder</span>
+                      <span class="login-logo-badge">Admin</span>
+                    </div>
+                <h2 class="login-title">Welcome back</h2>
+                <p class="login-sub">Sign in to your admin dashboard</p>
+
+                <div id="loginError" class="login-error">Incorrect email or password.</div>
+
+                <div class="login-field">
+                      <label>Email Address</label>
+                      <input type="email" id="loginEmail" placeholder="admin@tutor.com" autocomplete="email" />
+                    </div>
+                <div class="login-field">
+                      <label>Password</label>
+                      <input type="password" id="loginPassword" placeholder="••••••••"
+                    autocomplete="current-password" />
+                    </div>
+
+                <button class="login-btn" onclick="handleLogin()">
+                      <span>Sign In to Dashboard</span>
+                      <span>→</span>
+                    </button>
+                <p class="login-hint">admin@tutor.com / 123456</p>
+              </div>
+    </div>
+
+    <!-- ===================== APP SHELL ===================== -->
+    <div id="appShell">
+
+          <!-- SIDEBAR -->
+          <aside class="sidebar" id="sidebar">
+                <div class="sidebar-logo">
+                      <div class="sidebar-logo-icon">✦</div>
+                      <span class="sidebar-logo-text">TutorFinder Admin</span>
+                    </div>
+
+                <nav class="sidebar-nav">
+                      <span class="nav-section-label">Overview</span>
+                      <div class="nav-item active" onclick="switchView('dashboard', this)">
+                            <div class="nav-icon">📊</div>
+                            <span>Dashboard</span>
+                          </div>
+
+                      <span class="nav-section-label">Tutors</span>
+                      <div class="nav-item" onclick="switchView('pending', this)">
+                            <div class="nav-icon">⏳</div>
+                            <span>Pending Tutors</span>
+                            <span class="nav-badge" id="sidebarPendingBadge">0</span>
+                          </div>
+                      <div class="nav-item" onclick="switchView('approved', this)">
+                            <div class="nav-icon">✅</div>
+                            <span>Approved Tutors</span>
+                            <span class="nav-badge success-badge" id="sidebarApprovedBadge">0</span>
+                          </div>
+                    </nav>
+
+                <div class="sidebar-footer">
+                      <button class="logout-btn" onclick="handleLogout()">
+                            <div class="logout-icon">🚪</div>
+                            <span>Logout</span>
+                          </button>
+                    </div>
+              </aside>
+
+          <!-- TOPBAR -->
+          <header class="topbar">
+                <div class="topbar-left">
+                      <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">☰</button>
+                      <div>
+                            <div class="topbar-title" id="topbarTitle">Dashboard</div>
+                            <div class="topbar-breadcrumb">TutorFinder Admin Panel</div>
+                          </div>
+                    </div>
+                <div class="topbar-right">
+                      <div class="topbar-search">
+                            <span class="search-ico">🔍</span>
+                            <input type="text" id="searchInput" placeholder="Search name or subject…"
+                        oninput="handleSearch()" />
+                          </div>
+                      <select class="filter-select" id="sortFilter" onchange="handleSort()">
+                            <option value="default">Sort by: Default</option>
+                            <option value="rating_desc">Rating: High → Low</option>
+                            <option value="rating_asc">Rating: Low → High</option>
+                            <option value="fees_asc">Fees: Low → High</option>
+                            <option value="fees_desc">Fees: High → Low</option>
+                          </select>
+                      <div class="admin-pill">
+                            <div class="admin-avatar">A</div>
+                            <span>Admin</span>
+                          </div>
+                    </div>
+              </header>
+
+          <!-- MAIN -->
+          <main class="main">
+
+                <!-- DASHBOARD VIEW -->
+                <div class="view active" id="view-dashboard">
+                      <div class="stats-grid">
+                            <div class="stat-card total" style="animation-delay:0ms">
+                                  <div class="stat-card-top">
+                                        <div class="stat-icon">📋</div>
+                                        <span class="stat-delta" id="deltaTotalLabel">All</span>
+                                      </div>
+                                  <div class="stat-value" id="statTotal">—</div>
+                                  <div class="stat-label">Total Tutors</div>
+                                </div>
+                            <div class="stat-card pending" style="animation-delay:80ms">
+                                  <div class="stat-card-top">
+                                        <div class="stat-icon">⏳</div>
+                                        <span class="stat-delta" id="deltaPendingLabel">Review</span>
+                                      </div>
+                                  <div class="stat-value" id="statPending">—</div>
+                                  <div class="stat-label">Pending Approval</div>
+                                </div>
+                            <div class="stat-card approved" style="animation-delay:160ms">
+                                  <div class="stat-card-top">
+                                        <div class="stat-icon">🎓</div>
+                                        <span class="stat-delta" id="deltaApprovedLabel">Live</span>
+                                      </div>
+                                  <div class="stat-value" id="statApproved">—</div>
+                                  <div class="stat-label">Approved Tutors</div>
+                                </div>
+                          </div>
+
+                      <!-- Quick pending preview on dashboard -->
+                      <div class="section-hdr">
+                            <div class="section-hdr-left">
+                                  <span class="section-title">Needs Review</span>
+                                  <span class="section-count pending-count" id="dashPendingCount">0 pending</span>
+                                </div>
+                            <div style="font-size:0.8rem;color:var(--text-3);cursor:pointer;"
+                        onclick="switchView('pending', null)">View all →</div>
+                          </div>
+                      <div class="cards-grid" id="dashPendingGrid">
+                            <div class="state-placeholder">
+                        <div class="spinner"></div>
+                        <p>Loading…</p>
+                    </div>
+                          </div>
+                    </div>
+
+                <!-- PENDING VIEW -->
+                <div class="view" id="view-pending">
+                      <div class="section-hdr">
+                            <div class="section-hdr-left">
+                                  <span class="section-title">Pending Tutors</span>
+                                  <span class="section-count pending-count" id="pendingCount">0</span>
+                                </div>
+                          </div>
+                      <div class="cards-grid" id="pendingGrid">
+                            <div class="state-placeholder">
+                        <div class="spinner"></div>
+                        <p>Loading…</p>
+                    </div>
+                          </div>
+                    </div>
+
+                <!-- APPROVED VIEW -->
+                <div class="view" id="view-approved">
+                      <div class="section-hdr">
+                            <div class="section-hdr-left">
+                                  <span class="section-title">Approved Tutors</span>
+                                  <span class="section-count approved-count" id="approvedCount">0</span>
+                                </div>
+                          </div>
+                      <div class="cards-grid" id="approvedGrid">
+                            <div class="state-placeholder">
+                        <div class="spinner"></div>
+                        <p>Loading…</p>
+                    </div>
+                          </div>
+                    </div>
+
+              </main>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ===================== FIREBASE ===================== -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+
+    <script>
+        /* ============================================================
+           TutorFinder Admin Panel — app logic
+           ============================================================ */
+
+        // ── FIREBASE CONFIG ─────────────────────────────────────────
+        // ⚠️  Replace with your own config from Firebase Console
+        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+        const firebaseConfig = {
+            apiKey: "AIzaSyDmk4VxY4q8gNtLb7GKhhUC11a416nIs-U",
+            authDomain: "tutor-finder-ce0b8.firebaseapp.com",
+            projectId: "tutor-finder-ce0b8",
+            storageBucket: "tutor-finder-ce0b8.firebasestorage.app",
+            messagingSenderId: "485227451915",
+            appId: "1:485227451915:web:ae52f4cde7e52b3116990e",
+            measurementId: "G-1SD2V84GYT"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // ── ADMIN CREDENTIALS ────────────────────────────────────────
+        const auth = firebase.auth();
+        const provider = new firebase.auth.GoogleAuthProvider();
+
+        // 🔐 PUT YOUR EMAIL HERE
+        const ADMIN_EMAIL = "sarthakliftzz@gmail.com";
+
+        // ── STATE ────────────────────────────────────────────────────
+        let pendingTutors = [];
+        let approvedTutors = [];
+        let currentView = 'dashboard';
+        let searchQuery = '';
+        let sortKey = 'default';
+
+        // ── INIT ─────────────────────────────────────────────────────
+        window.addEventListener('DOMContentLoaded', () => {
+            auth.onAuthStateChanged((user) => {
+                if (!user) {
+                    document.getElementById('loginScreen').classList.remove('hidden');
+                    document.getElementById('appShell').classList.remove('visible');
+                } else {
+                    if (user.email !== ADMIN_EMAIL) {
+                        document.body.innerHTML = "<h1 style='color:white;text-align:center;margin-top:50px'>Access Denied ❌</h1>";
+                    } else {
+                        showApp();
+                    }
+                }
+            });
+        });
+
+        // ── LOGIN / LOGOUT ───────────────────────────────────────────
+        function handleLogin() {
+            auth.signInWithPopup(provider)
+                .then((result) => {
+                    console.log("Logged in:", result.user.email);
+                })
+                .catch((error) => {
+                    console.error("Login error:", error);
+                });
+        }
+
+        function handleLogout() {
+            auth.signOut().then(() => location.reload());
+        }
+
+        function showApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appShell').classList.add('visible');
+            loadAllTutors();
+        }
+
+        // ── LOAD DATA ────────────────────────────────────────────────
+        async function loadAllTutors() {
+            await Promise.all([loadPendingTutors(), loadApprovedTutors()]);
+            updateStats();
+            renderDashboard();
+        }
+
+        async function loadPendingTutors() {
+            try {
+                const snap = await db.collection('tutors').where('approved', '==', false).get();
+                pendingTutors = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                updateSidebarBadges();
+                renderGrid('pendingGrid', getPendingFiltered(), 'pending');
+                updateCount('pendingCount', getPendingFiltered().length, 'pending-count');
+            } catch (e) {
+                console.error('loadPending:', e);
+                showError('pendingGrid', 'Failed to load pending tutors.');
+            }
+        }
+
+        async function loadApprovedTutors() {
+            try {
+                const snap = await db.collection('tutors').where('approved', '==', true).get();
+                approvedTutors = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                updateSidebarBadges();
+                renderGrid('approvedGrid', getApprovedFiltered(), 'approved');
+                updateCount('approvedCount', getApprovedFiltered().length, 'approved-count');
+            } catch (e) {
+                console.error('loadApproved:', e);
+                showError('approvedGrid', 'Failed to load approved tutors.');
+            }
+        }
+
+        // ── APPROVE ──────────────────────────────────────────────────
+        async function approveTutor(id) {
+            const btn = document.querySelector(`[data-approve="${id}"]`);
+            if (btn) { btn.disabled = true; btn.textContent = '…'; }
+
+            try {
+                const inviteMessage = `Hi 👋 A student has added you on TutorFinder 📚 You are now discoverable by students nearby. 👉 Claim your profile: ${window.location.origin}`;
+                await db.collection('tutors').doc(id).update({ approved: true, inviteMessage });
+
+                const tutor = pendingTutors.find(t => t.id === id);
+                if (tutor) {
+                    tutor.approved = true;
+                    if (tutor.addedBy) {
+                        try {
+                            await db.collection('users').doc(tutor.addedBy).update({
+                                points: firebase.firestore.FieldValue.increment(100),
+                                tutorsAdded: firebase.firestore.FieldValue.increment(1)
+                            });
+                        } catch(err) { console.warn("Error updating points:", err); }
+                    }
+                    pendingTutors = pendingTutors.filter(t => t.id !== id);
+                    approvedTutors.unshift(tutor);
+                }
+
+                updateStats();
+                updateSidebarBadges();
+                renderGrid('pendingGrid', getPendingFiltered(), 'pending');
+                renderGrid('approvedGrid', getApprovedFiltered(), 'approved');
+                renderDashboard();
+                updateCount('pendingCount', getPendingFiltered().length, 'pending-count');
+                updateCount('approvedCount', getApprovedFiltered().length, 'approved-count');
+                toast('Tutor approved and now live! ✅', 'success');
+            } catch (e) {
+                console.error('approveTutor:', e);
+                toast('Failed to approve. Check Firestore rules.', 'error');
+                if (btn) { btn.disabled = false; btn.innerHTML = '✅ Approve'; }
+            }
+        }
+
+        // ── TRIGGER BOT ──────────────────────────────────────────────
+        async function triggerWhatsAppBot(id) {
+            const tutor = approvedTutors.find(t => t.id === id);
+            if (!tutor) return;
+            const btn = document.querySelector(`[data-bot="${id}"]`);
+            if (btn) { btn.disabled = true; btn.textContent = '…'; }
+
+            try {
+                const webhookUrl = 'https://hook.eu2.make.com/placeholder-ai-bot'; // UPDATE THIS TO REAL WEBHOOK
+                await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        phone: tutor.phone,
+                        name: tutor.name,
+                        message: tutor.inviteMessage || `Hi 👋 A student has added you on TutorFinder 📚 You are now discoverable by students nearby. 👉 Claim your profile: ${window.location.origin}`
+                    })
+                });
+                toast('Bot triggered successfully! 🤖', 'success');
+                if (btn) { btn.disabled = false; btn.textContent = '💬 Bot Triggered'; btn.style.background = 'var(--success)'; btn.style.color = 'white'; }
+            } catch (e) {
+                console.error("Bot trigger failed", e);
+                toast('Failed to trigger bot.', 'error');
+                if (btn) { btn.disabled = false; btn.textContent = '🤖 Trigger AI Bot'; }
+            }
+        }
+
+        // ── DELETE ───────────────────────────────────────────────────
+        async function deleteTutor(id, fromList) {
+            if (!confirm('Permanently delete this tutor?')) return;
+            const btn = document.querySelector(`[data-delete="${id}"]`);
+            if (btn) { btn.disabled = true; btn.textContent = '…'; }
+
+            try {
+                await db.collection('tutors').doc(id).delete();
+
+                pendingTutors = pendingTutors.filter(t => t.id !== id);
+                approvedTutors = approvedTutors.filter(t => t.id !== id);
+
+                updateStats();
+                updateSidebarBadges();
+                renderGrid('pendingGrid', getPendingFiltered(), 'pending');
+                renderGrid('approvedGrid', getApprovedFiltered(), 'approved');
+                renderDashboard();
+                updateCount('pendingCount', getPendingFiltered().length, 'pending-count');
+                updateCount('approvedCount', getApprovedFiltered().length, 'approved-count');
+                toast('Tutor deleted successfully.', 'info');
+            } catch (e) {
+                console.error('deleteTutor:', e);
+                toast('Failed to delete. Check Firestore rules.', 'error');
+                if (btn) { btn.disabled = false; btn.innerHTML = '❌ Delete'; }
+            }
+        }
+
+        // ── SEARCH & SORT ────────────────────────────────────────────
+        function handleSearch() {
+            searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+            rerenderAll();
+        }
+
+        function handleSort() {
+            sortKey = document.getElementById('sortFilter').value;
+            rerenderAll();
+        }
+
+        function rerenderAll() {
+            renderGrid('pendingGrid', getPendingFiltered(), 'pending');
+            renderGrid('approvedGrid', getApprovedFiltered(), 'approved');
+            renderGrid('dashPendingGrid', getDashPending(), 'pending');
+            updateCount('pendingCount', getPendingFiltered().length, 'pending-count');
+            updateCount('approvedCount', getApprovedFiltered().length, 'approved-count');
+            const pc = getDashPending().length;
+            document.getElementById('dashPendingCount').textContent = pc + ' pending';
+        }
+
+        function applySearch(list) {
+            if (!searchQuery) return list;
+            return list.filter(t =>
+                (t.name || '').toLowerCase().includes(searchQuery) ||
+                (t.subject || '').toLowerCase().includes(searchQuery)
+            );
+        }
+
+        function applySort(list) {
+            const sorted = [...list];
+            if (sortKey === 'rating_desc') sorted.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+            else if (sortKey === 'rating_asc') sorted.sort((a, b) => (a.rating || 0) - (b.rating || 0));
+            else if (sortKey === 'fees_asc') sorted.sort((a, b) => (a.fees || 0) - (b.fees || 0));
+            else if (sortKey === 'fees_desc') sorted.sort((a, b) => (b.fees || 0) - (a.fees || 0));
+            return sorted;
+        }
+
+        function getPendingFiltered() { return applySort(applySearch(pendingTutors)); }
+        function getApprovedFiltered() { return applySort(applySearch(approvedTutors)); }
+        function getDashPending() { return applySort(applySearch(pendingTutors)).slice(0, 6); }
+
+        // ── RENDER GRID ──────────────────────────────────────────────
+        function renderGrid(gridId, tutors, type) {
+            const grid = document.getElementById(gridId);
+            if (!grid) return;
+
+            if (tutors.length === 0) {
+                const isEmpty = (type === 'pending' ? pendingTutors : approvedTutors).length === 0;
+                grid.innerHTML = `
+      <div class="state-placeholder">
+        <div class="state-placeholder-icon">${isEmpty ? '🎉' : '🔍'}</div>
+        <h4>${isEmpty
+                        ? (type === 'pending' ? 'No pending tutors!' : 'No approved tutors yet.')
+                        : 'No results found'}</h4>
+        <p>${isEmpty
+                        ? (type === 'pending' ? 'All caught up.' : 'Approve some tutors first.')
+                        : 'Try a different search or filter.'}</p>
+      </div>`;
+                return;
+            }
+
+            grid.innerHTML = tutors.map((t, i) => buildCard(t, type, i)).join('');
+        }
+
+        function buildCard(t, type, i) {
+            const initials = (t.name || '?').split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+            const avatarColor = getColor(t.name || '');
+            const stars = renderStars(t.rating || 0);
+            const isPending = type === 'pending';
+            const statusLabel = isPending ? 'Pending' : 'Approved';
+            const statusClass = isPending ? 'pending' : 'approved';
+
+            const approveBtn = isPending ? `
+    <button class="t-btn t-btn-approve" data-approve="${t.id}" onclick="approveTutor('${t.id}')">
+      ✅ Approve
+    </button>` : `
+    <button class="t-btn" data-bot="${t.id}" onclick="triggerWhatsAppBot('${t.id}')" style="background:rgba(79, 126, 255, 0.12);color:var(--primary);border:1px solid rgba(79,126,255,0.2);">
+      🤖 Trigger AI Bot
+    </button>`;
+
+            const deleteBtn = `
+    <button class="t-btn t-btn-delete" data-delete="${t.id}" onclick="deleteTutor('${t.id}', '${type}')">
+      ❌ ${isPending ? 'Reject' : 'Remove'}
+    </button>`;
+
+            return `
+    <div class="t-card ${statusClass}-card" style="animation-delay:${i * 40}ms">
+      <div class="t-card-stripe"></div>
+      <div class="t-card-head">
+        <div class="t-avatar" style="background:${avatarColor}">${initials}</div>
+        <div class="t-meta">
+          <div class="t-name">${esc(t.name || 'Unknown')}</div>
+          <span class="t-subject-tag">${esc(t.subject || '—')}</span>
+        </div>
+        <span class="t-status ${statusClass}">${statusLabel}</span>
+      </div>
+      <div class="t-details">
+        <div class="t-detail">
+          <span class="t-detail-label">📍 Location</span>
+          <span class="t-detail-value" style="font-family:var(--font);font-size:0.8rem">${esc(t.location || '—')}</span>
+        </div>
+        <div class="t-detail">
+          <span class="t-detail-label">💰 Fees/hr</span>
+          <span class="t-detail-value">₹${(t.fees || 0).toLocaleString()}</span>
+        </div>
+        <div class="t-detail" style="grid-column:1/-1">
+          <span class="t-detail-label">⭐ Rating</span>
+          <span>
+            <span class="t-stars">${stars}</span>
+            <span class="t-rating-num">${t.rating || 'N/A'}</span>
+          </span>
+        </div>
+      </div>
+      <div class="t-actions">
+        ${approveBtn}
+        ${deleteBtn}
+      </div>
+    </div>`;
+        }
+
+        // ── STATS ────────────────────────────────────────────────────
+        function updateStats() {
+            const total = pendingTutors.length + approvedTutors.length;
+            const pending = pendingTutors.length;
+            const approved = approvedTutors.length;
+
+            animateCount('statTotal', total);
+            animateCount('statPending', pending);
+            animateCount('statApproved', approved);
+
+            document.getElementById('deltaTotalLabel').textContent = total + ' total';
+            document.getElementById('deltaPendingLabel').textContent = pending + ' queued';
+            document.getElementById('deltaApprovedLabel').textContent = approved + ' live';
+        }
+
+        function animateCount(id, target) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            let start = parseInt(el.textContent) || 0;
+            const dur = 600;
+            const t0 = performance.now();
+            function step(now) {
+                const p = Math.min((now - t0) / dur, 1);
+                el.textContent = Math.round(start + (target - start) * ease(p));
+                if (p < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+        function ease(t) { return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t; }
+
+        function updateSidebarBadges() {
+            document.getElementById('sidebarPendingBadge').textContent = pendingTutors.length;
+            document.getElementById('sidebarApprovedBadge').textContent = approvedTutors.length;
+        }
+
+        function updateCount(id, n, cls) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = n + (id.includes('pending') ? ' pending' : ' approved');
+            el.className = 'section-count ' + cls;
+        }
+
+        // ── DASHBOARD ────────────────────────────────────────────────
+        function renderDashboard() {
+            const items = getDashPending();
+            renderGrid('dashPendingGrid', items, 'pending');
+            document.getElementById('dashPendingCount').textContent =
+                getPendingFiltered().length + ' pending';
+        }
+
+        // ── VIEW SWITCHER ────────────────────────────────────────────
+        function switchView(view, clickedEl) {
+            currentView = view;
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-' + view).classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if (clickedEl) {
+                clickedEl.classList.add('active');
+            } else {
+                document.querySelectorAll('.nav-item').forEach(n => {
+                    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + view + "'")) {
+                        n.classList.add('active');
+                    }
+                });
+            }
+
+            const titles = { dashboard: 'Dashboard', pending: 'Pending Tutors', approved: 'Approved Tutors' };
+            document.getElementById('topbarTitle').textContent = titles[view] || 'Dashboard';
+
+            // Close sidebar on mobile
+            if (window.innerWidth <= 960) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // Click outside to close sidebar on mobile
+        document.addEventListener('click', e => {
+            const sb = document.getElementById('sidebar');
+            const tog = document.getElementById('sidebarToggle');
+            if (window.innerWidth <= 960 && sb.classList.contains('open')
+                && !sb.contains(e.target) && e.target !== tog) {
+                sb.classList.remove('open');
+            }
+        });
+
+        // ── HELPERS ──────────────────────────────────────────────────
+        function renderStars(r) {
+            const full = Math.floor(r), half = r % 1 >= 0.5 ? 1 : 0, empty = 5 - full - half;
+            return '★'.repeat(full) + (half ? '½' : '') + '☆'.repeat(empty);
+        }
+
+        function getColor(name) {
+            const palette = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#BB8FCE', '#85C1E9', '#F0B27A', '#76D7C4', '#F1948A', '#7FB3D3'];
+            let h = 0;
+            for (const c of name) h = c.charCodeAt(0) + ((h << 5) - h);
+            return palette[Math.abs(h) % palette.length];
+        }
+
+        function esc(s) {
+            return String(s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function showError(gridId, msg) {
+            const g = document.getElementById(gridId);
+            if (g) g.innerHTML = `<div class="state-placeholder"><div class="state-placeholder-icon">⚠️</div><h4>Error</h4><p>${msg}</p></div>`;
+        }
+
+        // ── TOAST ────────────────────────────────────────────────────
+        function toast(msg, type = 'info') {
+            const c = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            el.className = 'toast ' + type;
+            const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+            el.innerHTML = `<span>${icons[type] || ''}</span><span>${msg}</span>`;
+            c.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateX(30px)';
+                el.style.transition = '0.3s ease';
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+
+</html>

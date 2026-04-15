@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TutorFinder — Become a Tutor</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+</head>
+
+<body class="tutor-page">
+
+  <!-- NAV -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <span class="logo-icon">✦</span>
+        <span class="logo-text">TutorFinder</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Browse Tutors</a>
+        <a href="tutor.html" class="nav-cta active-cta">+ Add Tutor</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="index.html">Browse Tutors</a>
+      <a href="tutor.html">+ Add Tutor</a>
+    </div>
+  </nav>
+
+  <!-- FORM SECTION -->
+  <section class="form-section">
+    <div class="form-bg-blob fb1"></div>
+    <div class="form-bg-blob fb2"></div>
+
+    <div class="form-layout">
+      <!-- Left panel -->
+      <div class="form-sidebar">
+        <div class="sidebar-badge">Join our network</div>
+        <h2 class="sidebar-title">Start Teaching<br /><span>Today</span></h2>
+        <p class="sidebar-sub">Register as a tutor and get discovered by hundreds of students near you.</p>
+
+        <div class="sidebar-perks">
+          <div class="perk">
+            <span class="perk-icon">📈</span>
+            <div>
+              <strong>Grow Your Income</strong>
+              <p>Set your own fees and schedule</p>
+            </div>
+          </div>
+          <div class="perk">
+            <span class="perk-icon">🗺️</span>
+            <div>
+              <strong>Local Discovery</strong>
+              <p>Students find you by proximity</p>
+            </div>
+          </div>
+          <div class="perk">
+            <span class="perk-icon">⭐</span>
+            <div>
+              <strong>Build Your Reputation</strong>
+              <p>Collect ratings and reviews</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-stat-row">
+          <div class="s-stat"><span>500+</span>
+            <p>Active Tutors</p>
+          </div>
+          <div class="s-stat"><span>4.8★</span>
+            <p>Avg Rating</p>
+          </div>
+          <div class="s-stat"><span>10K+</span>
+            <p>Students</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Form Card -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <h3>Tutor Registration</h3>
+          <p>Fill in your details to get listed</p>
+        </div>
+
+        <!-- Success message (hidden) -->
+        <div id="successMsg" class="success-msg" style="display:none;">
+          <div class="success-icon">✅</div>
+          <h4>🎉 Tutor Submitted!</h4>
+          <p>After verification, you will get +100 points.</p>
+          <button onclick="resetForm()" class="success-reset-btn">Add Another Tutor</button>
+        </div>
+
+        <!-- Error message (hidden) -->
+        <div id="errorMsg" class="error-msg" style="display:none;"></div>
+
+        <form id="tutorForm" class="tutor-form" onsubmit="addTutor(event)">
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name <span class="req">*</span></label>
+              <div class="input-wrapper">
+                <span class="input-icon">👤</span>
+                <input type="text" id="tutorName" placeholder="e.g. Arjun Mehta" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Subject <span class="req">*</span></label>
+              <div class="input-wrapper">
+                <span class="input-icon">📘</span>
+                <input type="text" id="tutorSubject" placeholder="e.g. Mathematics, Physics" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Fees (₹ per month) <span class="req">*</span></label>
+              <div class="input-wrapper">
+                <span class="input-icon">💰</span>
+                <input type="number" id="tutorFees" placeholder="e.g. 1000" min="0" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Rating (1–5) <span class="req">*</span></label>
+              <div class="input-wrapper">
+                <span class="input-icon">⭐</span>
+                <input type="number" id="tutorRating" placeholder="e.g. 4.5" min="1" max="5" step="0.1" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label>Phone Number <span class="req">*</span></label>
+            <div class="input-wrapper">
+              <span class="input-icon">📱</span>
+              <input type="tel" id="tutorPhone" placeholder="e.g. 9876543210" required />
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label>Location / Address <span class="req">*</span></label>
+            <div class="input-wrapper">
+              <span class="input-icon">📍</span>
+              <input type="text" id="tutorLocation" placeholder="e.g. Koramangala, Bangalore" required />
+            </div>
+            <span class="form-hint">Enter your area or full address for accurate results</span>
+          </div>
+
+          <div class="form-group full-width">
+            <label>Short Bio</label>
+            <div class="input-wrapper textarea-wrapper">
+              <span class="input-icon ta-icon">✏️</span>
+              <textarea id="tutorBio" rows="3"
+                placeholder="Tell students about your experience, qualifications…"></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">
+            <span id="submitBtnText">Register as Tutor</span>
+            <div id="submitLoader" class="btn-loader" style="display:none;"></div>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="app.js"></script>
+
+  <script>
+    document.getElementById('hamburger').addEventListener('click', () => {
+      document.getElementById('mobileMenu').classList.toggle('open');
+    });
+
+    function resetForm() {
+      document.getElementById('tutorForm').reset();
+      document.getElementById('tutorForm').style.display = 'block';
+      document.getElementById('successMsg').style.display = 'none';
+      document.getElementById('errorMsg').style.display = 'none';
+    }
+  </script>
+</body>
+
+</html>

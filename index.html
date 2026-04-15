@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TutorFinder — Find Your Perfect Tutor</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Satoshi:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <span class="logo-icon">✦</span>
+        <span class="logo-text">TutorFinder</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link active">Browse Tutors</a>
+        <a href="tutor.html" class="nav-cta">+ Add Tutor</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="index.html">Browse Tutors</a>
+      <a href="tutor.html">+ Add Tutor</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg-blob blob1"></div>
+    <div class="hero-bg-blob blob2"></div>
+    <div class="hero-bg-blob blob3"></div>
+    <div class="hero-content">
+      <div class="hero-badge">🎓 Trusted by 10,000+ students</div>
+      <h1 class="hero-title">Find the <span class="hero-highlight">Perfect Tutor</span><br />Near You</h1>
+      <p class="hero-sub">Connect with top-rated tutors in your city. Expert teaching, personalized learning — at your
+        doorstep.</p>
+      <div class="search-card">
+        <div class="search-field">
+          <span class="search-icon">📚</span>
+          <input type="text" id="searchSubject" placeholder="Subject (e.g. Math, Physics…)" />
+        </div>
+        <div class="search-divider"></div>
+        <div class="search-field">
+          <span class="search-icon">📍</span>
+          <input type="text" id="searchLocation" placeholder="Your location…" />
+        </div>
+        <button class="search-btn" onclick="searchTutors()">Search</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num">500+</span><span class="stat-label">Tutors</span></div>
+        <div class="stat-dot"></div>
+        <div class="stat"><span class="stat-num">50+</span><span class="stat-label">Subjects</span></div>
+        <div class="stat-dot"></div>
+        <div class="stat"><span class="stat-num">4.8★</span><span class="stat-label">Avg Rating</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TUTORS SECTION -->
+  <section class="tutors-section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Available Tutors</h2>
+        <p class="section-sub">Showing tutors sorted by distance from you</p>
+      </div>
+      <div class="sort-row">
+        <button class="sort-btn active" onclick="sortTutors('distance', this)">📍 Nearest First</button>
+        <button class="sort-btn" onclick="sortTutors('rating', this)">⭐ Top Rated</button>
+        <button class="sort-btn" onclick="sortTutors('fees', this)">💰 Lowest Fee</button>
+      </div>
+    </div>
+
+    <!-- Loading state -->
+    <div id="loadingState" class="loading-state">
+      <div class="loading-spinner"></div>
+      <p>Finding tutors near you…</p>
+    </div>
+
+    <!-- Empty state -->
+    <div id="emptyState" class="empty-state" style="display:none;">
+      <div class="empty-icon">🔍</div>
+      <h3>No tutors found</h3>
+      <p>Try a different subject or location</p>
+      <button onclick="resetSearch()" class="reset-btn">Show All Tutors</button>
+    </div>
+
+    <!-- Tutors grid -->
+    <div id="tutorGrid" class="tutor-grid"></div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="logo-icon">✦</span> TutorFinder
+        <p>Connecting students with the best tutors nearby.</p>
+      </div>
+      <div class="footer-links">
+        <a href="tutor.html">Become a Tutor</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Contact Us</a>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2025 TutorFinder. Built with ❤️ for learners everywhere.</div>
+  </footer>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="app.js"></script>
+
+  <script>
+    // Hamburger menu
+    document.getElementById('hamburger').addEventListener('click', () => {
+      document.getElementById('mobileMenu').classList.toggle('open');
+    });
+
+    // Enter key search
+    document.getElementById('searchSubject').addEventListener('keydown', e => { if (e.key === 'Enter') searchTutors(); });
+    document.getElementById('searchLocation').addEventListener('keydown', e => { if (e.key === 'Enter') searchTutors(); });
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-1SD2V84GYT');
+  </script>
+</body>
+
+</html>
