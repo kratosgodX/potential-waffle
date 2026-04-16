@@ -6,9 +6,13 @@
 // ⚠️ REPLACE with your own Firebase project config from:
 // https://console.firebase.google.com → Project Settings → Your Apps → SDK setup
 const firebaseConfig = {
-  apiKey: "AIzaSyDmk4VxY4q8gNtLb7GKhhuC11a416nIs-U",
+  apiKey: "AIzaSyDmk4VxY4q8gNtLb7GKhhUC11a416nIs-U",
   authDomain: "tutor-finder-ce0b8.firebaseapp.com",
   projectId: "tutor-finder-ce0b8",
+  storageBucket: "tutor-finder-ce0b8.firebasestorage.app",
+  messagingSenderId: "485227451915",
+  appId: "1:485227451915:web:ae52f4cde7e52b3116990e",
+  measurementId: "G-1SD2V84GYT"
 };
 
 firebase.initializeApp(firebaseConfig);
@@ -266,7 +270,11 @@ function renderTutors(tutors) {
   }).join('');
 }
 
-// ------- CLAIM PROFILE -------
+// ------- CLAIM PROFILE (OTP ENABLED) -------
+let recaptchaVerifier = null;
+let profileConfirmationResult = null;
+let pendingClaimTutorId = null;
+
 async function claimProfile(tutorId) {
   let currentUser = auth.currentUser;
   if (!currentUser) {
@@ -278,19 +286,118 @@ async function claimProfile(tutorId) {
     }
   }
 
+  const tutor = allTutors.find(t => t.id === tutorId);
+  if (!tutor) {
+    alert("Tutor data not found. Please refresh.");
+    return;
+  }
+
   if (!confirm("Are you sure you want to claim this profile?")) return;
 
-  try {
-    await db.collection('tutors').doc(tutorId).update({
-      claimed: true,
-      claimedBy: currentUser.uid
-    });
-    alert('Profile claimed successfully! You can now view your stats in the dashboard.');
-    fetchTutors();
-  } catch (err) {
-    console.error("Error claiming profile:", err);
-    alert('Failed to claim profile. Check permissions.');
+  // Format assumed Indian phone number (standardizing to E164 format)
+  // Ensure we strip out zero or 91 if someone typed it casually
+  let rawPhone = tutor.phone.replace(/\D/g, '');
+  if (rawPhone.length === 10) rawPhone = '91' + rawPhone;
+  const targetPhone = "+" + rawPhone;
+
+  // Optimization: If their Google Auth account already linked precisely this phone number safely.
+  if (currentUser.phoneNumber === targetPhone) {
+      return executeClaim(tutorId, currentUser.uid);
   }
+
+  // Setup invisible RecaptchaVerifier on the fly
+  if (!recaptchaVerifier) {
+      if (!document.getElementById('recaptcha-container')) {
+          const rc = document.createElement('div');
+          rc.id = 'recaptcha-container';
+          document.body.appendChild(rc);
+      }
+      try {
+          recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+              'size': 'invisible'
+          });
+      } catch (err) {
+          console.error("Failed placing recaptcha:", err);
+      }
+  }
+
+  try {
+    // Send SMS implicitly links number. If linked by someone else, throws an error which prevents fraud.
+    profileConfirmationResult = await currentUser.linkWithPhoneNumber(targetPhone, recaptchaVerifier);
+    pendingClaimTutorId = tutorId;
+    
+    // Display Modal UI
+    let modal = document.getElementById('otpModalBackdrop');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'otpModalBackdrop';
+        modal.className = 'otp-backdrop';
+        modal.innerHTML = `
+          <div class="otp-modal">
+            <h3>Verify it's you</h3>
+            <p>We've sent a 6-digit code to your phone number to verify this claim.</p>
+            <input type="text" id="otpInput" class="otp-input" placeholder="000000" maxlength="6" />
+            <button onclick="verifyOTP()" class="otp-btn">Verify & Claim</button>
+            <button onclick="closeOTPModal()" class="otp-cancel">Cancel</button>
+          </div>
+        `;
+        document.body.appendChild(modal);
+    }
+    
+    modal.style.display = 'flex';
+    const inp = document.getElementById('otpInput');
+    if(inp) { inp.value = ''; inp.focus(); }
+  } catch (err) {
+    console.error("Error sending OTP:", err);
+    if(err.code === 'auth/credential-already-in-use') {
+        alert('This phone number is already linked to another account.');
+    } else {
+        alert('Failed to send OTP. ' + err.message);
+    }
+  }
+}
+
+async function verifyOTP(fallbackCode) {
+    let code = fallbackCode;
+    if (typeof code !== 'string') {
+        const input = document.getElementById('otpInput');
+        if (input) code = input.value.trim();
+    }
+
+    if (!code || code.length < 6) {
+        alert("Please enter a valid OTP code.");
+        return;
+    }
+
+    try {
+        await profileConfirmationResult.confirm(code);
+        closeOTPModal();
+        await executeClaim(pendingClaimTutorId, auth.currentUser.uid);
+    } catch (err) {
+        console.error("Invalid OTP", err);
+        alert("Invalid or expired OTP. Please try again.");
+    }
+}
+
+function closeOTPModal() {
+    const modal = document.getElementById('otpModalBackdrop');
+    if (modal) modal.style.display = 'none';
+    pendingClaimTutorId = null;
+    profileConfirmationResult = null;
+}
+
+async function executeClaim(tutorId, userId) {
+    try {
+        await db.collection('tutors').doc(tutorId).update({
+            claimed: true,
+            claimedBy: userId
+        });
+        alert('Profile claimed successfully! You can now view your stats in the dashboard.');
+        if (typeof fetchTutors === 'function') fetchTutors();
+    } catch (err) {
+        console.error("Error executing claim:", err);
+        alert('Failed to securely claim profile. Check permissions.');
+    }
 }
 
 // ------- SORT -------

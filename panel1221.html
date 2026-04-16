@@ -1438,19 +1438,31 @@
             if (btn) { btn.disabled = true; btn.textContent = '…'; }
 
             try {
-                const inviteMessage = `Hi 👋 A student has added you on TutorFinder 📚 You are now discoverable by students nearby. 👉 Claim your profile: ${window.location.origin}`;
-                await db.collection('tutors').doc(id).update({ approved: true, inviteMessage });
-
                 const tutor = pendingTutors.find(t => t.id === id);
+                if (!tutor) throw new Error("Tutor not found in pending list");
+
+                const messageText = `Hi 👋\nA student has added you on TutorFinder 📚\nYou are now discoverable by students nearby.\n👉 Claim your profile: ${window.location.origin}/index.html`;
+                const inviteLink = `https://wa.me/91${tutor.phone || ''}?text=${encodeURIComponent(messageText)}`;
+
+                await db.collection('tutors').doc(id).update({ approved: true, inviteLink });
+
                 if (tutor) {
                     tutor.approved = true;
+                    tutor.inviteLink = inviteLink;
                     if (tutor.addedBy) {
                         try {
-                            await db.collection('users').doc(tutor.addedBy).update({
+                            // Use set+merge so doc is created if it doesn't exist yet
+                            await db.collection('users').doc(tutor.addedBy).set({
                                 points: firebase.firestore.FieldValue.increment(100),
                                 tutorsAdded: firebase.firestore.FieldValue.increment(1)
-                            });
-                        } catch(err) { console.warn("Error updating points:", err); }
+                            }, { merge: true });
+                            console.log('✅ Points awarded to:', tutor.addedBy);
+                        } catch(err) {
+                            console.error("Error updating points:", err);
+                            toast('Points update failed: ' + err.message, 'error');
+                        }
+                    } else {
+                        console.warn('⚠️ Tutor has no addedBy field — no points awarded.');
                     }
                     pendingTutors = pendingTutors.filter(t => t.id !== id);
                     approvedTutors.unshift(tutor);
@@ -1471,31 +1483,10 @@
             }
         }
 
-        // ── TRIGGER BOT ──────────────────────────────────────────────
+        // ── TRIGGER WHATSAPP BOT (DEPRECATED: USING INVITE LINK) ───
+        // Function kept for reference but functionality replaced by 'Send Invite' link in UI.
         async function triggerWhatsAppBot(id) {
-            const tutor = approvedTutors.find(t => t.id === id);
-            if (!tutor) return;
-            const btn = document.querySelector(`[data-bot="${id}"]`);
-            if (btn) { btn.disabled = true; btn.textContent = '…'; }
-
-            try {
-                const webhookUrl = 'https://hook.eu2.make.com/placeholder-ai-bot'; // UPDATE THIS TO REAL WEBHOOK
-                await fetch(webhookUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        phone: tutor.phone,
-                        name: tutor.name,
-                        message: tutor.inviteMessage || `Hi 👋 A student has added you on TutorFinder 📚 You are now discoverable by students nearby. 👉 Claim your profile: ${window.location.origin}`
-                    })
-                });
-                toast('Bot triggered successfully! 🤖', 'success');
-                if (btn) { btn.disabled = false; btn.textContent = '💬 Bot Triggered'; btn.style.background = 'var(--success)'; btn.style.color = 'white'; }
-            } catch (e) {
-                console.error("Bot trigger failed", e);
-                toast('Failed to trigger bot.', 'error');
-                if (btn) { btn.disabled = false; btn.textContent = '🤖 Trigger AI Bot'; }
-            }
+            console.log("Replaced with direct send invite link");
         }
 
         // ── DELETE ───────────────────────────────────────────────────
@@ -1602,9 +1593,9 @@
     <button class="t-btn t-btn-approve" data-approve="${t.id}" onclick="approveTutor('${t.id}')">
       ✅ Approve
     </button>` : `
-    <button class="t-btn" data-bot="${t.id}" onclick="triggerWhatsAppBot('${t.id}')" style="background:rgba(79, 126, 255, 0.12);color:var(--primary);border:1px solid rgba(79,126,255,0.2);">
-      🤖 Trigger AI Bot
-    </button>`;
+    <a href="${t.inviteLink || '#'}" target="_blank" class="t-btn" style="background:rgba(79, 126, 255, 0.12);color:var(--primary);border:1px solid rgba(79,126,255,0.2); text-decoration:none;">
+      💬 Send Invite
+    </a>`;
 
             const deleteBtn = `
     <button class="t-btn t-btn-delete" data-delete="${t.id}" onclick="deleteTutor('${t.id}', '${type}')">

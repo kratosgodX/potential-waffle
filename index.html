@@ -25,6 +25,8 @@
       </a>
       <div class="nav-links">
         <a href="index.html" class="nav-link active">Browse Tutors</a>
+        <a href="tutor-dashboard.html" class="nav-link">Tutor Dashboard</a>
+        <a href="student-profile.html" class="nav-link">Student Profile</a>
         <a href="tutor.html" class="nav-cta">+ Add Tutor</a>
       </div>
       <button class="hamburger" id="hamburger" aria-label="Menu">
@@ -33,6 +35,8 @@
     </div>
     <div class="mobile-menu" id="mobileMenu">
       <a href="index.html">Browse Tutors</a>
+      <a href="tutor-dashboard.html">Tutor Dashboard</a>
+      <a href="student-profile.html">Student Profile</a>
       <a href="tutor.html">+ Add Tutor</a>
     </div>
   </nav>
@@ -140,6 +144,18 @@
     gtag('js', new Date());
     gtag('config', 'G-1SD2V84GYT');
   </script>
+
+  <!-- OTP Modal -->
+  <div id="otpModalBackdrop" class="otp-backdrop" style="display:none;">
+    <div class="otp-modal">
+      <h3>Verify it's you</h3>
+      <p>We've sent a 6-digit code to your phone number to verify this claim.</p>
+      <input type="text" id="otpInput" class="otp-input" placeholder="000000" maxlength="6" />
+      <button onclick="verifyOTP()" class="otp-btn">Verify & Claim</button>
+      <button onclick="closeOTPModal()" class="otp-cancel">Cancel</button>
+    </div>
+  </div>
+  <div id="recaptcha-container" style="display: none;"></div>
 </body>
 
 </html>
