@@ -13,37 +13,57 @@
 
 <body>
 
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="icon-analytics" viewBox="0 0 20 20">
+      <path d="M4.167 15V9.583M10 15V5M15.833 15v-3.75" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M3.333 15.417h13.334" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-lock" viewBox="0 0 20 20">
+      <rect x="4.167" y="8.333" width="11.667" height="8.333" rx="1.667" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M6.667 8.333V6.667a3.333 3.333 0 0 1 6.666 0v1.666" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
   <!-- NAV -->
   <nav class="navbar">
     <div class="nav-inner">
       <a href="index.html" class="nav-logo">
-        <span class="logo-icon">✦</span>
+        <svg class="logo-svg" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="7" fill="#E8440A"/>
+          <path d="M8 10h12M14 10v10M10 17c0 0 1.5 3 4 3s4-3 4-3" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         <span class="logo-text">TutorFinder</span>
       </a>
       <div class="nav-links">
         <a href="index.html" class="nav-link">Browse Tutors</a>
         <a href="tutor-dashboard.html" class="nav-link active">Tutor Dashboard</a>
         <a href="student-profile.html" class="nav-link">Student Profile</a>
-        <a href="tutor.html" class="nav-cta">+ Add Tutor</a>
+        <a href="tutor.html" class="nav-cta">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          List your tutor
+        </a>
       </div>
       <button class="hamburger" id="hamburger" aria-label="Menu">
         <span></span><span></span><span></span>
       </button>
     </div>
     <div class="mobile-menu" id="mobileMenu">
-      <a href="index.html">Browse Tutors</a>
-      <a href="tutor-dashboard.html">Tutor Dashboard</a>
-      <a href="student-profile.html">Student Profile</a>
-      <a href="tutor.html">+ Add Tutor</a>
+      <a href="index.html" class="mm-link">Browse Tutors</a>
+      <a href="tutor-dashboard.html" class="mm-link active">Tutor Dashboard</a>
+      <a href="student-profile.html" class="mm-link">Student Profile</a>
+      <a href="tutor.html" class="mm-cta">List your tutor</a>
     </div>
   </nav>
 
   <!-- DASHBOARD -->
-  <section class="tutors-section" style="min-height: 80vh; max-width: 1200px; margin: 0 auto;">
-    <div class="section-header" style="margin-top: 40px;">
-      <div>
+  <section class="tutors-section dashboard-page">
+    <div class="section-header dashboard-header">
+      <div class="section-copy">
+        <span class="section-kicker">Tutor space</span>
         <h2 class="section-title">Your Dashboard</h2>
-        <p class="section-sub">Manage your claimed tutor profiles and see your stats</p>
+        <p class="section-sub">Review claimed profiles, monitor engagement, and keep your presence polished.</p>
       </div>
       <div class="sort-row">
          <button class="sort-btn active" id="authBtn" onclick="loginUser()">Sign In with Google</button>
@@ -57,29 +77,45 @@
     </div>
 
     <!-- Empty state -->
-    <div id="emptyState" class="empty-state" style="display:flex; margin-top: 60px;">
-      <div class="empty-icon">🔐</div>
+    <div id="emptyState" class="empty-state dashboard-empty" style="display:flex;">
+      <div class="empty-icon"><svg viewBox="0 0 20 20" fill="none"><use href="#icon-lock"></use></svg></div>
       <h3 id="emptyTitle">Please Sign In</h3>
       <p id="emptySub">You need to log in to view your dashboard.</p>
     </div>
 
     <!-- Tutors grid -->
-    <div id="tutorGrid" class="tutor-grid" style="margin-top: 40px;"></div>
+    <div id="tutorGrid" class="tutor-grid dashboard-grid"></div>
   </section>
 
   <!-- FOOTER -->
   <footer class="footer">
     <div class="footer-inner">
       <div class="footer-brand">
-        <span class="logo-icon">✦</span> TutorFinder
-        <p>Connecting students with the best tutors nearby.</p>
+        <div class="footer-brand-lockup">
+          <svg class="logo-svg" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="7" fill="#E8440A"/>
+            <path d="M8 10h12M14 10v10M10 17c0 0 1.5 3 4 3s4-3 4-3" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="footer-brand-name">TutorFinder</span>
+        </div>
+        <p>Manage your profile with the same restrained, premium system used across the entire product.</p>
       </div>
-      <div class="footer-links">
-        <a href="tutor.html">Become a Tutor</a>
-        <a href="tutor-dashboard.html">Tutor Dashboard</a>
+      <div class="footer-links-group">
+        <span class="footer-label">Explore</span>
+        <div class="footer-links">
+          <a href="index.html">Browse tutors</a>
+          <a href="tutor.html">List your tutor</a>
+        </div>
+      </div>
+      <div class="footer-links-group">
+        <span class="footer-label">Account</span>
+        <div class="footer-links">
+          <a href="tutor-dashboard.html">Tutor dashboard</a>
+          <a href="student-profile.html">Student profile</a>
+        </div>
       </div>
     </div>
-    <div class="footer-bottom">© 2026 TutorFinder. Built with ❤️ for learners everywhere.</div>
+    <div class="footer-bottom">© 2026 TutorFinder. Built for clear trust, local discovery, and thoughtful presentation.</div>
   </footer>
 
   <!-- Firebase -->
@@ -146,7 +182,7 @@
             const clicks = t.whatsappClicks || 0;
 
             html += `
-              <div class="tutor-card" style="border: 1px solid var(--primary); padding:24px; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
+              <article class="tutor-card dashboard-card">
                 <div class="card-header">
                   <div class="tutor-avatar" style="background:${avatarColor}">${initials}</div>
                   <div class="tutor-meta">
@@ -154,21 +190,20 @@
                     <span class="tutor-subject-tag">${escapeHtml(t.subject)}</span>
                   </div>
                 </div>
-                
-                <div style="margin-top: 24px; background: #f8f9fa; padding: 18px; border-radius: 12px; border: 1px solid #eaeaea;">
-                    <h4 style="margin-bottom: 16px; font-size: 0.95rem; color: #555;">Analytics Overview</h4>
-                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid #ddd; padding-bottom: 12px; margin-bottom: 12px;">
-                        <span>💬 WhatsApp Clicks</span>
-                        <span style="font-weight: 800; font-size: 1.25rem; color: var(--primary);">${clicks}</span>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span>👀 Profile Views</span>
-                        <span style="font-weight: 800; font-size: 1.25rem; color: #888;">N/A</span>
-                    </div>
+
+                <div class="dashboard-metric-card">
+                  <div class="dashboard-metric-row">
+                    <span class="dashboard-metric-label">${getIcon('analytics')}<span>WhatsApp clicks</span></span>
+                    <strong class="dashboard-metric-value">${clicks}</strong>
+                  </div>
+                  <div class="dashboard-metric-row dashboard-metric-row-muted">
+                    <span class="dashboard-metric-label">${getIcon('eye')}<span>Profile views</span></span>
+                    <strong class="dashboard-metric-value">N/A</strong>
+                  </div>
                 </div>
-                
-                <p style="margin-top:20px; font-size: 0.85rem; color: #666; line-height: 1.5;">Keep your profile updated and share your page to get more students!</p>
-              </div>
+
+                <p class="dashboard-note">Keep your profile current and share your listing link to increase qualified enquiries.</p>
+              </article>
             `;
         });
         grid.innerHTML = html;

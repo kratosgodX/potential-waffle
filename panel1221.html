@@ -27,24 +27,24 @@
         }
 
         :root {
-            --bg: #0D0F14;
-            --surface: #151820;
-            --surface-2: #1C2030;
-            --surface-3: #232840;
-            --border: rgba(255, 255, 255, 0.07);
-            --border-2: rgba(255, 255, 255, 0.12);
-            --text-1: #F0F2FF;
-            --text-2: #8B90A8;
-            --text-3: #555A78;
-            --primary: #4F7EFF;
-            --primary-d: #3A63DD;
-            --primary-g: linear-gradient(135deg, #4F7EFF, #6C5CE7);
-            --success: #00D68F;
-            --success-d: #00B377;
-            --danger: #FF4D6D;
-            --danger-d: #D6304F;
-            --warning: #FFB347;
-            --pending: #FF9F43;
+            --bg: #F7F4EF;
+            --surface: rgba(255, 255, 255, 0.88);
+            --surface-2: #F0EDE8;
+            --surface-3: #E6E0D9;
+            --border: rgba(20, 18, 16, 0.08);
+            --border-2: rgba(20, 18, 16, 0.12);
+            --text-1: #141210;
+            --text-2: #6F6A65;
+            --text-3: #8A8580;
+            --primary: #E8440A;
+            --primary-d: #C93A08;
+            --primary-g: linear-gradient(135deg, #E8440A, #FF8A5B);
+            --success: #1A7A4A;
+            --success-d: #15653D;
+            --danger: #C0392B;
+            --danger-d: #A93226;
+            --warning: #B67A1A;
+            --pending: #B67A1A;
             --mono: 'DM Mono', monospace;
             --font: 'DM Sans', sans-serif;
             --radius-sm: 8px;
@@ -52,8 +52,8 @@
             --radius-lg: 20px;
             --sidebar-w: 240px;
             --topbar-h: 62px;
-            --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
-            --shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.55);
+            --shadow: 0 14px 34px rgba(20, 18, 16, 0.08);
+            --shadow-lg: 0 24px 64px rgba(20, 18, 16, 0.14);
             --t: 0.22s cubic-bezier(.4, 0, .2, 1);
         }
 
@@ -68,6 +68,15 @@
             -webkit-font-smoothing: antialiased;
             min-height: 100vh;
             overflow-x: hidden;
+        }
+
+        .login-card,
+        .sidebar,
+        .stat-card,
+        .t-card,
+        .toast {
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
         }
 
         a {
@@ -113,8 +122,8 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: radial-gradient(ellipse at 30% 40%, rgba(79, 126, 255, 0.15) 0%, transparent 60%),
-                radial-gradient(ellipse at 70% 70%, rgba(108, 92, 231, 0.12) 0%, transparent 55%),
+            background: radial-gradient(ellipse at 30% 40%, rgba(232, 68, 10, 0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 70%, rgba(20, 18, 16, 0.06) 0%, transparent 55%),
                 var(--bg);
         }
 
@@ -449,7 +458,7 @@
             left: var(--sidebar-w);
             right: 0;
             height: var(--topbar-h);
-            background: rgba(13, 15, 20, 0.85);
+            background: rgba(247, 244, 239, 0.88);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
             border-bottom: 1px solid var(--border);
@@ -836,7 +845,7 @@
             display: flex;
             flex-direction: column;
             gap: 14px;
-            transition: all 0.25s ease;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, background 0.25s ease;
             animation: fadeUp 0.35s ease both;
             position: relative;
             overflow: hidden;
@@ -844,7 +853,7 @@
 
         .t-card:hover {
             border-color: var(--border-2);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 18px 38px rgba(20, 18, 16, 0.12);
             transform: translateY(-3px);
         }
 
@@ -1141,7 +1150,7 @@
     <div id="loginScreen">
           <div class="login-card">
                 <div class="login-logo">
-                      <div class="login-logo-icon">✦</div>
+                     <div class="login-logo-icon">TF</div>
                       <span class="login-logo-text">TutorFinder</span>
                       <span class="login-logo-badge">Admin</span>
                     </div>
@@ -1162,7 +1171,7 @@
 
                 <button class="login-btn" onclick="handleLogin()">
                       <span>Sign In to Dashboard</span>
-                      <span>→</span>
+                     <span aria-hidden="true">></span>
                     </button>
                 <p class="login-hint">admin@tutor.com / 123456</p>
               </div>
@@ -1174,25 +1183,25 @@
           <!-- SIDEBAR -->
           <aside class="sidebar" id="sidebar">
                 <div class="sidebar-logo">
-                      <div class="sidebar-logo-icon">✦</div>
+                      <div class="sidebar-logo-icon">TF</div>
                       <span class="sidebar-logo-text">TutorFinder Admin</span>
                     </div>
 
                 <nav class="sidebar-nav">
                       <span class="nav-section-label">Overview</span>
                       <div class="nav-item active" onclick="switchView('dashboard', this)">
-                            <div class="nav-icon">📊</div>
+                            <div class="nav-icon">DB</div>
                             <span>Dashboard</span>
                           </div>
 
                       <span class="nav-section-label">Tutors</span>
                       <div class="nav-item" onclick="switchView('pending', this)">
-                            <div class="nav-icon">⏳</div>
+                            <div class="nav-icon">RV</div>
                             <span>Pending Tutors</span>
                             <span class="nav-badge" id="sidebarPendingBadge">0</span>
                           </div>
                       <div class="nav-item" onclick="switchView('approved', this)">
-                            <div class="nav-icon">✅</div>
+                            <div class="nav-icon">OK</div>
                             <span>Approved Tutors</span>
                             <span class="nav-badge success-badge" id="sidebarApprovedBadge">0</span>
                           </div>
@@ -1200,7 +1209,7 @@
 
                 <div class="sidebar-footer">
                       <button class="logout-btn" onclick="handleLogout()">
-                            <div class="logout-icon">🚪</div>
+                            <div class="logout-icon">EX</div>
                             <span>Logout</span>
                           </button>
                     </div>
@@ -1209,7 +1218,7 @@
           <!-- TOPBAR -->
           <header class="topbar">
                 <div class="topbar-left">
-                      <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">☰</button>
+                      <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">≡</button>
                       <div>
                             <div class="topbar-title" id="topbarTitle">Dashboard</div>
                             <div class="topbar-breadcrumb">TutorFinder Admin Panel</div>
@@ -1217,7 +1226,7 @@
                     </div>
                 <div class="topbar-right">
                       <div class="topbar-search">
-                            <span class="search-ico">🔍</span>
+                            <span class="search-ico">⌕</span>
                             <input type="text" id="searchInput" placeholder="Search name or subject…"
                         oninput="handleSearch()" />
                           </div>
@@ -1243,7 +1252,7 @@
                       <div class="stats-grid">
                             <div class="stat-card total" style="animation-delay:0ms">
                                   <div class="stat-card-top">
-                                        <div class="stat-icon">📋</div>
+                                        <div class="stat-icon">TL</div>
                                         <span class="stat-delta" id="deltaTotalLabel">All</span>
                                       </div>
                                   <div class="stat-value" id="statTotal">—</div>
@@ -1251,7 +1260,7 @@
                                 </div>
                             <div class="stat-card pending" style="animation-delay:80ms">
                                   <div class="stat-card-top">
-                                        <div class="stat-icon">⏳</div>
+                                        <div class="stat-icon">RV</div>
                                         <span class="stat-delta" id="deltaPendingLabel">Review</span>
                                       </div>
                                   <div class="stat-value" id="statPending">—</div>
@@ -1259,7 +1268,7 @@
                                 </div>
                             <div class="stat-card approved" style="animation-delay:160ms">
                                   <div class="stat-card-top">
-                                        <div class="stat-icon">🎓</div>
+                                        <div class="stat-icon">LV</div>
                                         <span class="stat-delta" id="deltaApprovedLabel">Live</span>
                                       </div>
                                   <div class="stat-value" id="statApproved">—</div>
@@ -1333,7 +1342,8 @@
            ============================================================ */
 
         // ── FIREBASE CONFIG ─────────────────────────────────────────
-
+        // ⚠️  Replace with your own config from Firebase Console
+        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
         const firebaseConfig = {
             apiKey: "AIzaSyDmk4VxY4q8gNtLb7GKhhUC11a416nIs-U",
             authDomain: "tutor-finder-ce0b8.firebaseapp.com",
@@ -1369,7 +1379,7 @@
                     document.getElementById('appShell').classList.remove('visible');
                 } else {
                     if (user.email !== ADMIN_EMAIL) {
-                        document.body.innerHTML = "<h1 style='color:white;text-align:center;margin-top:50px'>Access Denied ❌</h1>";
+                        document.body.innerHTML = "<h1 style='color:#141210;text-align:center;margin-top:50px'>Access Denied</h1>";
                     } else {
                         showApp();
                     }
@@ -1440,7 +1450,7 @@
                 const tutor = pendingTutors.find(t => t.id === id);
                 if (!tutor) throw new Error("Tutor not found in pending list");
 
-                const messageText = `Hi 👋\nA student has added you on TutorFinder 📚\nYou are now discoverable by students nearby.\n👉 Claim your profile: ${window.location.origin}/index.html`;
+                const messageText = `Hello,\nA student has added you on TutorFinder.\nYou are now discoverable by students nearby.\nClaim your profile here: ${window.location.origin}/index.html`;
                 const inviteLink = `https://wa.me/91${tutor.phone || ''}?text=${encodeURIComponent(messageText)}`;
 
                 await db.collection('tutors').doc(id).update({ approved: true, inviteLink });
@@ -1455,13 +1465,13 @@
                                 points: firebase.firestore.FieldValue.increment(100),
                                 tutorsAdded: firebase.firestore.FieldValue.increment(1)
                             }, { merge: true });
-                            console.log('✅ Points awarded to:', tutor.addedBy);
+                            console.log('Points awarded to:', tutor.addedBy);
                         } catch(err) {
                             console.error("Error updating points:", err);
                             toast('Points update failed: ' + err.message, 'error');
                         }
                     } else {
-                        console.warn('⚠️ Tutor has no addedBy field — no points awarded.');
+                        console.warn('Tutor has no addedBy field; no points awarded.');
                     }
                     pendingTutors = pendingTutors.filter(t => t.id !== id);
                     approvedTutors.unshift(tutor);
@@ -1474,11 +1484,11 @@
                 renderDashboard();
                 updateCount('pendingCount', getPendingFiltered().length, 'pending-count');
                 updateCount('approvedCount', getApprovedFiltered().length, 'approved-count');
-                toast('Tutor approved and now live! ✅', 'success');
+                toast('Tutor approved and now live.', 'success');
             } catch (e) {
                 console.error('approveTutor:', e);
                 toast('Failed to approve. Check Firestore rules.', 'error');
-                if (btn) { btn.disabled = false; btn.innerHTML = '✅ Approve'; }
+                if (btn) { btn.disabled = false; btn.innerHTML = 'Approve'; }
             }
         }
 
@@ -1511,7 +1521,7 @@
             } catch (e) {
                 console.error('deleteTutor:', e);
                 toast('Failed to delete. Check Firestore rules.', 'error');
-                if (btn) { btn.disabled = false; btn.innerHTML = '❌ Delete'; }
+                if (btn) { btn.disabled = false; btn.innerHTML = 'Delete'; }
             }
         }
 
@@ -1566,7 +1576,7 @@
                 const isEmpty = (type === 'pending' ? pendingTutors : approvedTutors).length === 0;
                 grid.innerHTML = `
       <div class="state-placeholder">
-        <div class="state-placeholder-icon">${isEmpty ? '🎉' : '🔍'}</div>
+        <div class="state-placeholder-icon">${isEmpty ? 'OK' : 'SR'}</div>
         <h4>${isEmpty
                         ? (type === 'pending' ? 'No pending tutors!' : 'No approved tutors yet.')
                         : 'No results found'}</h4>
@@ -1590,15 +1600,15 @@
 
             const approveBtn = isPending ? `
     <button class="t-btn t-btn-approve" data-approve="${t.id}" onclick="approveTutor('${t.id}')">
-      ✅ Approve
+      Approve
     </button>` : `
     <a href="${t.inviteLink || '#'}" target="_blank" class="t-btn" style="background:rgba(79, 126, 255, 0.12);color:var(--primary);border:1px solid rgba(79,126,255,0.2); text-decoration:none;">
-      💬 Send Invite
+      Send Invite
     </a>`;
 
             const deleteBtn = `
     <button class="t-btn t-btn-delete" data-delete="${t.id}" onclick="deleteTutor('${t.id}', '${type}')">
-      ❌ ${isPending ? 'Reject' : 'Remove'}
+      ${isPending ? 'Reject' : 'Remove'}
     </button>`;
 
             return `
@@ -1614,15 +1624,15 @@
       </div>
       <div class="t-details">
         <div class="t-detail">
-          <span class="t-detail-label">📍 Location</span>
+          <span class="t-detail-label">Location</span>
           <span class="t-detail-value" style="font-family:var(--font);font-size:0.8rem">${esc(t.location || '—')}</span>
         </div>
         <div class="t-detail">
-          <span class="t-detail-label">💰 Fees/hr</span>
+          <span class="t-detail-label">Fees/hr</span>
           <span class="t-detail-value">₹${(t.fees || 0).toLocaleString()}</span>
         </div>
         <div class="t-detail" style="grid-column:1/-1">
-          <span class="t-detail-label">⭐ Rating</span>
+          <span class="t-detail-label">Rating</span>
           <span>
             <span class="t-stars">${stars}</span>
             <span class="t-rating-num">${t.rating || 'N/A'}</span>
@@ -1747,7 +1757,7 @@
 
         function showError(gridId, msg) {
             const g = document.getElementById(gridId);
-            if (g) g.innerHTML = `<div class="state-placeholder"><div class="state-placeholder-icon">⚠️</div><h4>Error</h4><p>${msg}</p></div>`;
+            if (g) g.innerHTML = `<div class="state-placeholder"><div class="state-placeholder-icon">ER</div><h4>Error</h4><p>${msg}</p></div>`;
         }
 
         // ── TOAST ────────────────────────────────────────────────────
@@ -1755,7 +1765,7 @@
             const c = document.getElementById('toastContainer');
             const el = document.createElement('div');
             el.className = 'toast ' + type;
-            const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+            const icons = { success: 'OK', error: 'ER', info: 'IN' };
             el.innerHTML = `<span>${icons[type] || ''}</span><span>${msg}</span>`;
             c.appendChild(el);
             setTimeout(() => {

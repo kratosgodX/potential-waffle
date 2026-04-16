@@ -1,4 +1,9 @@
+// TutorFinder — app.js
+// Firebase Firestore + All App Logic
+// =============================================
+
 // ------- FIREBASE CONFIG -------
+// ⚠️ REPLACE with your own Firebase project config from:
 // https://console.firebase.google.com → Project Settings → Your Apps → SDK setup
 const firebaseConfig = {
   apiKey: "AIzaSyDmk4VxY4q8gNtLb7GKhhUC11a416nIs-U",
@@ -97,6 +102,24 @@ function getDistanceKm(lat1, lng1, lat2, lng2) {
 }
 function toRad(deg) { return deg * (Math.PI / 180); }
 
+function getIcon(name, className = 'ui-icon') {
+  const cls = className ? ` class="${className}"` : '';
+  const icons = {
+    arrowRight: `<svg${cls} viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.167 10h11.666M10.833 5l5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    check: `<svg${cls} viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.167 10.417 8.333 14.583 15.833 6.667" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    location: `<svg${cls} viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 17s5-4.147 5-8.125A5 5 0 0 0 5 8.875C5 12.853 10 17 10 17Z" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="8.75" r="1.875" stroke="currentColor" stroke-width="1.6"/></svg>`,
+    distance: `<svg${cls} viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 14.583 9.583-9.166M6.25 5.417h8.333M5.417 14.583h8.333" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    whatsapp: `<svg${cls} viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15.84 14.747A7.5 7.5 0 1 0 4.89 15.36L3.75 18.75l3.474-1.116a7.5 7.5 0 0 0 8.616-2.887Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.792 6.875c-.22-.49-.451-.5-.66-.508-.17-.007-.364-.007-.558-.007a1.07 1.07 0 0 0-.774.364c-.267.29-1.02.996-1.02 2.428 0 1.432 1.044 2.816 1.19 3.01.145.194 2.016 3.23 5.07 4.4 2.536.973 3.054.78 3.606.73.553-.048 1.785-.73 2.037-1.435.251-.704.251-1.31.177-1.434-.072-.121-.266-.194-.557-.34-.29-.145-1.713-.85-1.978-.947-.266-.097-.46-.145-.654.145-.194.291-.75.947-.92 1.142-.168.194-.338.219-.629.073-.29-.145-1.227-.452-2.337-1.439-.863-.767-1.446-1.714-1.616-2.005-.169-.291-.018-.448.128-.593.131-.13.291-.339.436-.509.146-.17.194-.291.291-.485.096-.194.048-.363-.025-.508-.073-.146-.654-1.624-.92-2.218Z" fill="currentColor"/></svg>`,
+    spark: `<svg${cls} viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.917 11.66 8.34 17.083 10l-5.423 1.66L10 17.083l-1.66-5.423L2.917 10 8.34 8.34 10 2.917Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg>`,
+    phone: `<svg${cls} viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.103 3.75h1.56c.336 0 .63.228.714.553l.663 2.582a.744.744 0 0 1-.214.74l-1.15 1.085a11.668 11.668 0 0 0 3.613 3.614l1.085-1.15a.744.744 0 0 1 .74-.215l2.582.664a.739.739 0 0 1 .554.713v1.56a.833.833 0 0 1-.744.828 11.979 11.979 0 0 1-5.225-.924 11.68 11.68 0 0 1-3.72-2.485 11.68 11.68 0 0 1-2.485-3.72 11.98 11.98 0 0 1-.924-5.225.833.833 0 0 1 .827-.745Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+    analytics: `<svg${cls} viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.167 15V9.583M10 15V5M15.833 15v-3.75" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3.333 15.417h13.334" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    eye: `<svg${cls} viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.5 10s2.727-4.583 7.5-4.583S17.5 10 17.5 10s-2.727 4.583-7.5 4.583S2.5 10 2.5 10Z" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="2.083" stroke="currentColor" stroke-width="1.5"/></svg>`,
+    shield: `<svg${cls} viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.917 15 4.792v4.738c0 3.083-2.08 5.872-5 6.72-2.92-.848-5-3.637-5-6.72V4.792L10 2.917Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+    clock: `<svg${cls} viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6.667" stroke="currentColor" stroke-width="1.5"/><path d="M10 6.667v3.75l2.5 1.666" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+  };
+  return icons[name] || '';
+}
+
 // ------- ADD TUTOR -------
 async function addTutor(event) {
   event.preventDefault();
@@ -194,7 +217,7 @@ async function fetchTutors() {
     showLoading(false);
     console.error('Fetch error:', err);
     document.getElementById('tutorGrid').innerHTML =
-      `<div class="fetch-error"><p>⚠️ Could not load tutors. Check your Firebase connection.</p></div>`;
+      `<div class="fetch-error">${getIcon('shield', 'fetch-error-icon')}<p>Could not load tutors. Check your Firebase connection.</p></div>`;
   }
   showLoading(false);
 }
@@ -222,8 +245,8 @@ function renderTutors(tutors) {
     const bio = t.bio ? `<p class="tutor-bio">${escapeHtml(t.bio)}</p>` : '';
 
     return `
-      <div class="tutor-card" style="animation-delay:${i * 60}ms">
-        ${isTopRated ? '<div class="top-badge">🏆 Top Rated</div>' : ''}
+      <div class="tutor-card" style="transition-delay:${i * 40}ms">
+        ${isTopRated ? `<div class="top-badge">${getIcon('spark', 'badge-icon')}Top rated</div>` : ''}
         <div class="card-header">
           <div class="tutor-avatar" style="background:${avatarColor}">${initials}</div>
           <div class="tutor-meta">
@@ -231,15 +254,15 @@ function renderTutors(tutors) {
             <span class="tutor-subject-tag">${escapeHtml(t.subject)}</span>
           </div>
         </div>
-        <div class="card-stars">${stars}<span class="rating-num">${t.rating}</span></div>
+        <div class="card-stars"><span class="stars-glyphs">${stars}</span><span class="rating-num">${t.rating}</span></div>
         ${bio}
         <div class="card-details">
           <div class="detail-item">
-            <span class="detail-icon">📍</span>
+            <span class="detail-icon">${getIcon('location')}</span>
             <span>${escapeHtml(t.location)}</span>
           </div>
           <div class="detail-item">
-            <span class="detail-icon">🛣️</span>
+            <span class="detail-icon">${getIcon('distance')}</span>
             <span class="dist-text">${dist}</span>
           </div>
         </div>
@@ -249,20 +272,23 @@ function renderTutors(tutors) {
             <span class="fee-amount">₹${t.fees.toLocaleString()}</span>
           </div>
           <div class="card-actions">
-           ${!t.claimed ? `<button onclick="claimProfile('${t.id}')" class="claim-btn" style="background:#f1f3f4; color:#333; padding:8px 12px; border:none; border-radius:8px; font-weight:600; cursor:pointer; font-size:0.85rem;">👤 Claim</button>` : ''}
+           ${!t.claimed ? `<button onclick="claimProfile('${t.id}')" class="claim-btn">${getIcon('check')}<span>Claim</span></button>` : ''}
            <a href="${whatsappLink}" 
    target="_blank"
    class="whatsapp-btn"
    data-name="${t.name}"
    data-link="${whatsappLink}"
    data-id="${t.id}">
-   WhatsApp
+   ${getIcon('whatsapp')}<span>WhatsApp</span>
 </a>
           </div>
         </div>
       </div>
     `;
   }).join('');
+
+  // Dispatch event so scroll-reveal observer can pick up new cards
+  window.dispatchEvent(new CustomEvent('tutors-rendered'));
 }
 
 // ------- CLAIM PROFILE (OTP ENABLED) -------
@@ -289,7 +315,8 @@ async function claimProfile(tutorId) {
 
   if (!confirm("Are you sure you want to claim this profile?")) return;
 
-  
+  // Format assumed Indian phone number (standardizing to E164 format)
+  // Ensure we strip out zero or 91 if someone typed it casually
   let rawPhone = tutor.phone.replace(/\D/g, '');
   if (rawPhone.length === 10) rawPhone = '91' + rawPhone;
   const targetPhone = "+" + rawPhone;
