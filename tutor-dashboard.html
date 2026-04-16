@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TutorFinder — Tutor Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <span class="logo-icon">✦</span>
+        <span class="logo-text">TutorFinder</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Browse Tutors</a>
+        <a href="tutor-dashboard.html" class="nav-link active">Tutor Dashboard</a>
+        <a href="student-profile.html" class="nav-link">Student Profile</a>
+        <a href="tutor.html" class="nav-cta">+ Add Tutor</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="index.html">Browse Tutors</a>
+      <a href="tutor-dashboard.html">Tutor Dashboard</a>
+      <a href="student-profile.html">Student Profile</a>
+      <a href="tutor.html">+ Add Tutor</a>
+    </div>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <section class="tutors-section" style="min-height: 80vh; max-width: 1200px; margin: 0 auto;">
+    <div class="section-header" style="margin-top: 40px;">
+      <div>
+        <h2 class="section-title">Your Dashboard</h2>
+        <p class="section-sub">Manage your claimed tutor profiles and see your stats</p>
+      </div>
+      <div class="sort-row">
+         <button class="sort-btn active" id="authBtn" onclick="loginUser()">Sign In with Google</button>
+      </div>
+    </div>
+
+    <!-- Loading state -->
+    <div id="loadingState" class="loading-state" style="display:none;">
+      <div class="loading-spinner"></div>
+      <p>Loading your profiles…</p>
+    </div>
+
+    <!-- Empty state -->
+    <div id="emptyState" class="empty-state" style="display:flex; margin-top: 60px;">
+      <div class="empty-icon">🔐</div>
+      <h3 id="emptyTitle">Please Sign In</h3>
+      <p id="emptySub">You need to log in to view your dashboard.</p>
+    </div>
+
+    <!-- Tutors grid -->
+    <div id="tutorGrid" class="tutor-grid" style="margin-top: 40px;"></div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="logo-icon">✦</span> TutorFinder
+        <p>Connecting students with the best tutors nearby.</p>
+      </div>
+      <div class="footer-links">
+        <a href="tutor.html">Become a Tutor</a>
+        <a href="tutor-dashboard.html">Tutor Dashboard</a>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 TutorFinder. Built with ❤️ for learners everywhere.</div>
+  </footer>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="app.js"></script>
+
+  <script>
+    document.getElementById('hamburger').addEventListener('click', () => {
+      document.getElementById('mobileMenu').classList.toggle('open');
+    });
+
+    // Check auth state
+    firebase.auth().onAuthStateChanged((user) => {
+      const authBtn = document.getElementById('authBtn');
+      const emptyState = document.getElementById('emptyState');
+      const emptyTitle = document.getElementById('emptyTitle');
+      const emptySub = document.getElementById('emptySub');
+
+      if (user) {
+        authBtn.textContent = 'Signed in as ' + (user.displayName || user.email);
+        authBtn.onclick = () => firebase.auth().signOut();
+        loadDashboard(user.uid);
+      } else {
+        authBtn.textContent = 'Sign In with Google';
+        authBtn.onclick = async () => {
+           try { 
+             await loginUser(); 
+           } catch(e) {
+             alert('Google Sign-in failed or was closed. Error: ' + e.message);
+           }
+        };
+        emptyTitle.textContent = 'Please Sign In';
+        emptySub.textContent = 'You need to log in to view your dashboard.';
+        emptyState.style.display = 'flex';
+        document.getElementById('tutorGrid').innerHTML = '';
+      }
+    });
+
+    async function loadDashboard(uid) {
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('loadingState').style.display = 'flex';
+      const grid = document.getElementById('tutorGrid');
+      grid.innerHTML = '';
+
+      try {
+        const snapshot = await db.collection('tutors').where('claimedBy', '==', uid).get();
+        document.getElementById('loadingState').style.display = 'none';
+
+        if (snapshot.empty) {
+            document.getElementById('emptyState').style.display = 'flex';
+            document.getElementById('emptyTitle').textContent = 'No Profiles Claimed';
+            document.getElementById('emptySub').textContent = 'You have not claimed any tutor profiles yet.';
+            return;
+        }
+
+        let html = '';
+        snapshot.forEach(doc => {
+            const t = doc.data();
+            const stars = renderStars(t.rating || 0);
+            const initials = t.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+            const avatarColor = getAvatarColor(t.name);
+            const clicks = t.whatsappClicks || 0;
+
+            html += `
+              <div class="tutor-card" style="border: 1px solid var(--primary); padding:24px; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
+                <div class="card-header">
+                  <div class="tutor-avatar" style="background:${avatarColor}">${initials}</div>
+                  <div class="tutor-meta">
+                    <h3 class="tutor-name">${escapeHtml(t.name)}</h3>
+                    <span class="tutor-subject-tag">${escapeHtml(t.subject)}</span>
+                  </div>
+                </div>
+                
+                <div style="margin-top: 24px; background: #f8f9fa; padding: 18px; border-radius: 12px; border: 1px solid #eaeaea;">
+                    <h4 style="margin-bottom: 16px; font-size: 0.95rem; color: #555;">Analytics Overview</h4>
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid #ddd; padding-bottom: 12px; margin-bottom: 12px;">
+                        <span>💬 WhatsApp Clicks</span>
+                        <span style="font-weight: 800; font-size: 1.25rem; color: var(--primary);">${clicks}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span>👀 Profile Views</span>
+                        <span style="font-weight: 800; font-size: 1.25rem; color: #888;">N/A</span>
+                    </div>
+                </div>
+                
+                <p style="margin-top:20px; font-size: 0.85rem; color: #666; line-height: 1.5;">Keep your profile updated and share your page to get more students!</p>
+              </div>
+            `;
+        });
+        grid.innerHTML = html;
+      } catch(e) {
+          console.error("Dashboard error", e);
+          document.getElementById('loadingState').style.display = 'none';
+          alert('Error loading dashboard');
+      }
+    }
+  </script>
+</body>
+</html>
